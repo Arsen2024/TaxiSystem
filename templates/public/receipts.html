@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Чеки</h2>
+
+<div class="receipts-container">
+    {% for r in receipts %}
+    <div class="receipt-card">
+        <h3>Квитанція № {{ r.receipt_id }}</h3>
+        <p><strong>Дата:</strong> {{ r.issued_at }}</p>
+        <p><strong>Сума:</strong> {{ r.amount }} грн</p>
+        <p><strong>Оплата:</strong> {{ r.payment_method }}</p>
+
+        <hr>
+
+        <p><strong>Клієнт:</strong> {{ r.client_name }}</p>
+        <p><strong>Водій:</strong> {{ r.driver_name }}</p>
+
+        <hr>
+
+        <p><strong>Звідки:</strong> {{ r.from_address }}</p>
+        <p><strong>Куди:</strong> {{ r.to_address }}</p>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

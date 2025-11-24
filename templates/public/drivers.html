@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Водії</h2>
+<ul>
+    {% for driver in drivers %}
+    <li>
+        {{ driver.full_name }} — {{ driver.phone }},
+        Авто: {{ driver.car_plate }}
+    </li>
+    {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "admin/admin_base.html" %}
+{% block content %}
+
+<h2 data-record-name="{{ name|lower }}">Редагування запису у {{ name }}</h2>
+
+<form method="POST">
+     {% for key, value in record.items() %}
+        {% if key != "_id" and key != "shifts" %}
+            <label>{{ key }}:</label>
+
+            {% if key in select_options %}
+                {% set field_id = key %}
+                {% set extra_attrs = "" %}
+                {% if key == "service_id" %}
+                    {% set extra_attrs = 'data-initial-driver="' ~ record.driver_id ~ '" data-initial-dispatcher="' ~ record.dispatcher_id ~ '"' %}
+                {% endif %}
+
+                <select name="{{ key }}" id="{{ field_id }}" {{ extra_attrs|safe }}>
+                    <option value="">-- Не вибрано --</option>
+                    {% for o in select_options[key] %}
+                        <option value="{{ o._id }}" {% if o._id|string == value|string %}selected{% endif %}>
+                            {{ o.full_name or o.name or o.plate }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+            {% elif "time" in key %}
+                <input type="datetime-local" name="{{ key }}" value="{{ value|datetimeformat }}">
+
+            {% else %}
+                <input type="text" name="{{ key }}" value="{{ value }}">
+            {% endif %}
+
+
+            <br><br>
+        {% endif %}
+    {% endfor %}
+
+    {% if name|lower == "drivers" %}
+        <label>shifts:</label>
+        <div id="shifts-container"></div>
+
+        <input type="hidden"
+               name="shifts"
+               id="shifts-json"
+               data-initial-shifts='{{ record.shifts | tojson }}'>
+
+        <button type="button" onclick="addShift()">Додати зміну</button>
+
+        <br><br>
+    {% endif %}
+
+
+    <button type="submit">Зберегти зміни</button>
+</form>
+
+<script src="/static/script.js"></script>
+
+{% endblock %}

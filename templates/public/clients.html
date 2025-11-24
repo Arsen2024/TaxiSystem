@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Клієнти</h2>
+<ul>
+    {% for client in clients %}
+    <li>{{ client.full_name }} — {{ client.phone }}, Адреса: {{ client.address }}</li>
+    {% endfor %}
+</ul>
+{% endblock %}

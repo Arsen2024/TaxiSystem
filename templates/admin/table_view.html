@@ -1,0 +1,41 @@
+{% extends "admin/admin_base.html" %}
+{% block content %}
+
+<h1>Таблиця: {{ name }}</h1>
+
+<form method="GET" action="">
+    <input type="text" name="q" value="{{ search or '' }}" placeholder="Пошук...">
+    <button type="submit">Знайти</button>
+</form>
+
+<a href="{{ url_for('admin_add_record', name=name) }}" class="btn btn-success">➕ Додати запис</a>
+
+<table border="1" cellpadding="5">
+    <thead>
+    <tr>
+        {% if rows %}
+            {% for col in rows[0].keys() %}
+                <th>{{ col }}</th>
+            {% endfor %}
+            <th>Дії</th>
+        {% endif %}
+    </tr>
+    </thead>
+    <tbody>
+    {% for row in rows %}
+    <tr>
+        {% for value in row.values() %}
+            <td>{{ value }}</td>
+        {% endfor %}
+        <td>
+            <a href="{{ url_for('admin_edit_record', name=name, record_id=row._id) }}">✏ Редагувати</a>
+            <form action="{{ url_for('admin_delete_record', name=name, record_id=row._id) }}" method="POST" style="display:inline">
+                <button type="submit">🗑 Видалити</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

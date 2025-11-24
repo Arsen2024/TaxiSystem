@@ -1,0 +1,20 @@
+{% extends "admin/admin_base.html" %}
+
+{% block content %}
+<h2>Додати нового користувача</h2>
+<form method="POST" action="{{ url_for('add_user') }}">
+    <label>Логін: <input type="text" name="login" required></label><br><br>
+    <label>Пароль: <input type="password" name="password" required></label><br><br>
+    <label>Права доступу:
+        <select name="access_right">
+            <option value="admin">Адміністратор</option>
+            <option value="operator">Оператор</option>
+        </select>
+    </label><br><br>
+    <button type="submit">Додати користувача</button>
+</form>
+
+{% if message %}
+<p>{{ message }}</p>
+{% endif %}
+{% endblock %}

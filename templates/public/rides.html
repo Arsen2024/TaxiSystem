@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Виклики (Поїздки)</h2>
+
+<table class="styled-table">
+    <tr>
+        <th>Клієнт</th>
+        <th>Водій</th>
+        <th>Звідки</th>
+        <th>Куди</th>
+        <th>Відстань (км)</th>
+        <th>Ціна</th>
+        <th>Статус</th>
+    </tr>
+
+    {% for ride in rides %}
+    <tr>
+        <td>{{ ride.client_name }}</td>
+        <td>{{ ride.driver_name }}</td>
+        <td>{{ ride.from_address }}</td>
+        <td>{{ ride.to_address }}</td>
+        <td>{{ ride.distance_km }}</td>
+        <td>{{ ride.price }}</td>
+        <td>{{ ride.status }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}

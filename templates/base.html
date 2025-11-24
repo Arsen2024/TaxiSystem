@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Taxi System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+    <h1>Інформаційна система служби таксі</h1>
+    <nav>
+        <a href="{{ url_for('index') }}">Служби таксі</a> |
+        <a href="{{ url_for('drivers_page') }}">Водії</a> |
+        <a href="{{ url_for('cars_page') }}">Автомобілі</a> |
+        <a href="{{ url_for('clients_page') }}">Клієнти</a> |
+        <a href="{{ url_for('rides_page') }}">Виклики</a> |
+        <a href="{{ url_for('receipts_page') }}">Квитанції</a>
+        {% if session.get('user') and session['user']['role'] in ['admin', 'operator'] %}
+        |<a href="{{ url_for('admin_base') }}">Адмін-панель</a>
+        {% endif %}
+        {% if session.get('user') %}
+        | <a href="{{ url_for('logout') }}">Вийти ({{ session['user']['login'] }})</a>
+        {% else %}
+        | <a href="{{ url_for('login') }}">Вхід</a>
+        {% endif %}
+
+        </nav>
+        <hr>
+</header>
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<footer>
+        <hr>
+        <p>&copy; 2025 Taxi System</p>
+</footer>
+
+</body>
+</html>

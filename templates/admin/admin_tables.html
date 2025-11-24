@@ -1,0 +1,11 @@
+{% extends "admin/admin_base.html" %}
+{% block content %}
+<h2>Всі колекції</h2>
+
+<ul>
+  {% for c in collections %}
+    <li><a href="{{ url_for('admin_table_view', name=c) }}">{{ c }}</a></li>
+  {% endfor %}
+</ul>
+
+{% endblock %}

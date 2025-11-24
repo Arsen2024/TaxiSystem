@@ -1,0 +1,48 @@
+{% extends "admin/admin_base.html" %}
+{% block content %}
+
+<h2 data-record-name="{{ name }}">{{ 'Додати запис у ' + name }}</h2>
+
+<form method="POST">
+
+    {% for field in fields %}
+    <label>{{ field }}:</label>
+
+    {% if field in select_options %}
+        {% set field_id = field %}
+        {% if field == "taxi_service_id" %}
+            {% set data_initial = 'data-initial="' ~ request.form.get("taxi_service_id","") ~ '"' %}
+        {% else %}
+            {% set data_initial = '' %}
+        {% endif %}
+        <select name="{{ field }}" id="{{ field_id }}" {{ data_initial|safe }}>
+            <option value="">-- Не вибрано --</option>
+            {% for o in select_options[field] %}
+                <option value="{{ o._id }}">{{ o.full_name or o.name or o.plate }}</option>
+            {% endfor %}
+        </select>
+
+    {% elif field == "shifts" %}
+        <!-- Приховане поле для зберігання JSON змін -->
+        <input type="hidden" name="shifts" id="shifts-json">
+        <div id="shifts-container"></div>
+        <button type="button" onclick="addShift()">Додати зміну</button>
+
+    {% else %}
+        {% if "time" in field %}
+            <input type="datetime-local" name="{{ field }}">
+        {% else %}
+            <input type="text" name="{{ field }}">
+        {% endif %}
+    {% endif %}
+
+    <br><br>
+{% endfor %}
+
+
+    <button type="submit">Додати</button>
+</form>
+
+<script src="/static/script.js"></script>
+
+{% endblock %}

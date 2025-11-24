@@ -1,0 +1,27 @@
+{% extends "admin/admin_base.html" %}
+
+{% block content %}
+<h1>Видалення користувачів</h1>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Логін</th>
+            <th>Роль</th>
+            <th>Дії</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for user in users %}
+        <tr>
+            <td>{{ user.login }}</td>
+            <td>{{ user.access_right }}</td>
+            <td>
+                <form action="{{ url_for('delete_user', user_id=user._id) }}" method="POST" style="display:inline;">
+                    <button type="submit" class="btn btn-danger">Видалити</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

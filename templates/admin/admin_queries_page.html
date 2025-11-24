@@ -1,0 +1,10 @@
+{% extends "admin/admin_base.html" %}
+{% block content %}
+<h2>Результати запитів інформаційної системи</h2>
+
+{% for key, value in result.items() %}
+    <h3>{{ key.replace('_',' ') }}</h3>
+    <pre>{{ value | tojson(indent=2) }}</pre>
+{% endfor %}
+
+{% endblock %}

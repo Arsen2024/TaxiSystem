@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Автомобілі</h2>
+<ul>
+    {% for car in cars %}
+    <li>
+        {{ car.plate }} — {{ car.brand }} {{ car.model }},
+        Рік: {{ car.year }},
+        ТО пройдено: {{ "Так" if car.tech_inspection_valid else "Ні" }}
+    </li>
+    {% endfor %}
+</ul>
+{% endblock %}

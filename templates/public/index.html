@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Служби таксі</h2>
+<ul>
+    {% for service in services %}
+    <li>{{ service.name }} — {{ service.phone }}, {{ service.owner }}</li>
+    {% endfor %}
+</ul>
+{% endblock %}

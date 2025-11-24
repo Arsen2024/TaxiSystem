@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Адмін-панель</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="admin-sidebar">
+    <h2>Адмін-панель</h2>
+    <a href="{{ url_for('admin_users') }}">👤 Користувачі</a>
+    <a href="{{ url_for('admin_tables') }}">📁 Колекції</a>
+    <a href="{{ url_for('admin_queries') }}">🧮 Агрегації</a>
+    <a href="{{ url_for('admin_queries_bp.admin_queries_page') }}">Запити</a>
+    <a href="{{ url_for('index') }}">🚪 Вийти</a>
+</div>
+
+<div class="admin-content">
+    {% block content %}{% endblock %}
+</div>
+</body>
+</html>
