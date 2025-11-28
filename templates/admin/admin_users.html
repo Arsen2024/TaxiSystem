@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Користувачі</title>
-    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 <h1>Управління користувачами</h1>
@@ -12,5 +12,30 @@
     <li><a href="{{ url_for('delete_users_page') }}">➕ Видалити користувачів</a></li>
 </ul>
 
+<a href="{{ url_for('admin_base') }}">🔙 Повернутися</a>
+
+<div class="flash-container">
+    {% with messages = get_flashed_messages(with_categories=True) %}
+        {% if messages %}
+            <ul class="flashes">
+                {% for category, message in messages %}
+                    <li class="{{ category }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const flashMessages = document.querySelectorAll(".flashes li");
+    flashMessages.forEach(msg => {
+        setTimeout(() => {
+            msg.style.opacity = "0";
+            setTimeout(() => msg.remove(), 500);
+        }, 3000);
+    });
+});
+</script>
 </body>
 </html>

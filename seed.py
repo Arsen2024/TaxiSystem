@@ -176,7 +176,6 @@ def seed():
     ])
 
     # 7) receipts
-    # for each completed ride create a simple receipt
     for r in rides.find({"status": "completed"}):
         receipts.insert_one({
             "ride_id": r["_id"],

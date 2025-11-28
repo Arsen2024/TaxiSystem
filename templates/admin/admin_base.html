@@ -6,17 +6,46 @@
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+<div class="flash-container">
+    {% with messages = get_flashed_messages(with_categories=True) %}
+        {% if messages %}
+            <ul class="flashes">
+                {% for category, message in messages %}
+                    <li class="{{ category }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
+</div>
+
+
 <div class="admin-sidebar">
     <h2>Адмін-панель</h2>
     <a href="{{ url_for('admin_users') }}">👤 Користувачі</a>
+    {% if session.get('user') and session['user']['role'] == 'admin' %}
+    <a href="{{ url_for('admin_guest_requests') }}">🧾 Заявки гостей</a>
+    {% endif %}
     <a href="{{ url_for('admin_tables') }}">📁 Колекції</a>
     <a href="{{ url_for('admin_queries') }}">🧮 Агрегації</a>
-    <a href="{{ url_for('admin_queries_bp.admin_queries_page') }}">Запити</a>
+    <a href="{{ url_for('admin_queries_bp.admin_queries_page') }}">📒 Запити</a>
     <a href="{{ url_for('index') }}">🚪 Вийти</a>
 </div>
 
 <div class="admin-content">
     {% block content %}{% endblock %}
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const flashMessages = document.querySelectorAll(".flashes li");
+    flashMessages.forEach(msg => {
+        setTimeout(() => {
+            msg.style.opacity = "0";
+            setTimeout(() => msg.remove(), 500);
+        }, 3000);
+    });
+});
+</script>
+
 </body>
 </html>

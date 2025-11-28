@@ -1,10 +1,71 @@
 {% extends "admin/admin_base.html" %}
 {% block content %}
-<h2>Результати запитів інформаційної системи</h2>
+<h2>Виконати запит інформаційної системи</h2>
 
-{% for key, value in result.items() %}
-    <h3>{{ key.replace('_',' ') }}</h3>
-    <pre>{{ value | tojson(indent=2) }}</pre>
-{% endfor %}
+<form method="POST">
+    <h3>1) За якими адресами виїжджали таксисти певної служби</h3>
+    <input type="text" name="service_name" placeholder="Назва служби">
+    <button type="submit" name="action" value="q1">Виконати</button>
+</form>
+
+<form method="POST">
+    <h3>2) Автомобілі старі та без ТО</h3>
+    <input type="number" name="year" placeholder="Рік (наприклад 2015)">
+    <button type="submit" name="action" value="q2">Виконати</button>
+</form>
+
+<form method="POST">
+    <h3>3) Водії по марці авто</h3>
+    <input type="text" name="brand" placeholder="Марка авто">
+    <button type="submit" name="action" value="q3">Виконати</button>
+</form>
+
+<form method="POST">
+    <h3>4) Водії без замовлень сьогодні</h3>
+    <button type="submit" name="action" value="q4">Виконати</button>
+</form>
+
+<form method="POST">
+    <h3>5) Клієнти які робили замовлення за вказаною адресою</h3>
+    <input type="text" name="address" placeholder="Адреса">
+    <button type="submit" name="action" value="q5">Виконати</button>
+</form>
+
+<form method="POST">
+    <h3>6) Кількість викликів прийнятих диспетчером протягом дня</h3>
+    <button type="submit" name="action" value="q6">Виконати</button>
+</form>
+
+<form method="POST">
+    <h3>7) Топ служба за вказаний період</h3>
+    <input type="number" name="days" placeholder="Кількість днів (10)">
+    <button type="submit" name="action" value="q7">Виконати</button>
+</form>
+
+<form method="POST">
+    <h3>8) Пробіг автомобіля за день</h3>
+    <input type="text" name="plate" placeholder="Номер машини">
+    <button type="submit" name="action" value="q8">Виконати</button>
+</form>
+
+<form method="POST">
+    <h3>9) Клієнти, що користувалися >1 служби</h3>
+    <button type="submit" name="action" value="q9">Виконати</button>
+</form>
+
+<form method="POST">
+    <h3>10) Куди їздив клієнт протягом тижня</h3>
+    <input type="text" name="client_name" placeholder="Повне ім’я клієнта">
+    <button type="submit" name="action" value="q10">Виконати</button>
+</form>
+
+{% if error %}
+    <p style="color:red;">Помилка: {{ error }}</p>
+{% endif %}
+
+{% if result %}
+    <h2>Результат</h2>
+    <pre>{{ result | tojson(indent=2) }}</pre>
+{% endif %}
 
 {% endblock %}

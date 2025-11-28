@@ -4,7 +4,9 @@
 
 <ul>
   {% for c in collections %}
-    <li><a href="{{ url_for('admin_table_view', name=c) }}">{{ c }}</a></li>
+    {% if c != "keys" or (session.get('user') and session['user']['role'] == 'admin') %}
+        <li><a href="{{ url_for('admin_table_view', name=c) }}">{{ c }}</a></li>
+    {% endif %}
   {% endfor %}
 </ul>
 

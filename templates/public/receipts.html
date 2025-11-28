@@ -7,7 +7,7 @@
     {% for r in receipts %}
     <div class="receipt-card">
         <h3>Квитанція № {{ r.receipt_id }}</h3>
-        <p><strong>Дата:</strong> {{ r.issued_at }}</p>
+        <p><strong>Дата:</strong> {{ r.issued_at.strftime('%Y-%m-%d %H:%M') }}</p>
         <p><strong>Сума:</strong> {{ r.amount }} грн</p>
         <p><strong>Оплата:</strong> {{ r.payment_method }}</p>
 

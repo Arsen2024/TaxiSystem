@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Запит на отримання доступу</h2>
+
+<p>Якщо ви хочете отримати доступ як авторизований користувач, відправте заявку адміністратору.</p>
+
+<form method="POST">
+    <label>Ваш логін:</label><br>
+    <input type="text" name="login" value="{{ login_input }}">
+    <br><br>
+
+    <label>Пароль:</label><br>
+    <input type="password" name="password" >
+    <br><br>
+
+    <label>Коментар (необов'язково):</label><br>
+    <textarea name="comment" placeholder="Чому вам потрібен доступ?"></textarea><br><br>
+
+    <button type="submit">Надіслати заявку</button>
+</form>
+
+{% endblock %}

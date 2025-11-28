@@ -3,8 +3,12 @@
 <h2>Агрегаційний запит (MongoDB Aggregation Pipeline)</h2>
 
 <form method="POST">
-    <textarea name="pipeline" rows="8" cols="80" placeholder='[ { "$match": {...} } ]'></textarea><br>
-    <button type="submit">Виконати</button>
+    <textarea name="pipeline" rows="8" cols="80" placeholder='[ { "$match": {...} } ]'>{{ session.last_pipeline }}</textarea><br>
+    <button type="submit" name="action" value="run">Виконати</button>
+
+    {% if result %}
+        <button type="submit" name="action" value="save">Зберегти результат</button>
+    {% endif %}
 </form>
 
 {% if error %}
@@ -14,6 +18,35 @@
 {% if result %}
     <h3>Результат:</h3>
     <pre>{{ result | tojson(indent=2) }}</pre>
+{% endif %}
+
+{% if saved %}
+<hr>
+<h3>Збережені результати:</h3>
+<table border="1" cellpadding="6">
+    <tr>
+        <th>Дата</th>
+        <th>Користувач</th>
+        <th>Pipeline</th>
+        <th>Результат</th>
+    </tr>
+
+    {% for s in saved %}
+    <tr>
+        <td>{{ s.timestamp }}</td>
+        <td>{{ s.user }}</td>
+        <td><pre>{{ s.pipeline }}</pre></td>
+        <td><pre>{{ s.result | tojson(indent=2) }}</pre></td>
+        <td>
+            <form method="POST" action="{{ url_for('delete_saved_query', query_id=s._id) }}">
+                <button type="submit" onclick="return confirm('Видалити запис?')">
+                    Видалити
+                </button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
 {% endif %}
 
 {% endblock %}

@@ -10,7 +10,11 @@ app = Flask(__name__)
 app.secret_key = "super secret key"
 
 from admin_queries import admin_queries_bp
+from blueprints.auth import auth_bp
+
 app.register_blueprint(admin_queries_bp)
+app.register_blueprint(auth_bp)
+
 
 def require_role(*roles):
     def wrapper(f):
@@ -36,10 +40,8 @@ def drivers_page():
     all_drivers = list(db.drivers.find())
 
     for d in all_drivers:
-        # Перевіряємо, чи є car_id
         if "car_id" in d and d["car_id"]:
             try:
-                # Пробуємо привести car_id до ObjectId
                 car = db.cars.find_one({"_id": ObjectId(d["car_id"])})
                 d["car_plate"] = car["plate"] if car else "Немає авто"
             except bson_errors.InvalidId:
@@ -95,13 +97,30 @@ def rides_page():
 
 @app.route("/receipts")
 def receipts_page():
+    completed_rides = list(db.rides.find({"status": "completed"}))
+
+    for ride in completed_rides:
+        existing_receipt = db.receipts.find_one({"ride_id": ride["_id"]})
+
+        if not existing_receipt:
+            new_receipt = {
+                "ride_id": ride["_id"],
+                "issued_at": datetime.now(),
+                "amount": ride.get("price", 0),
+                "payment_method": ride.get("payment_method", "cash")
+            }
+            db.receipts.insert_one(new_receipt)
+
     receipts_list = []
 
     for receipt in db.receipts.find():
 
         ride = db.rides.find_one({"_id": receipt["ride_id"]})
-        client_doc = db.clients.find_one({"_id": ride["client_id"]}) if ride else None
-        driver_doc = db.drivers.find_one({"_id": ride["driver_id"]}) if ride else None
+        if not ride:
+            continue
+
+        client_doc = db.clients.find_one({"_id": ride["client_id"]})
+        driver_doc = db.drivers.find_one({"_id": ride["driver_id"]})
 
         receipts_list.append({
             "receipt_id": str(receipt["_id"]),
@@ -110,15 +129,15 @@ def receipts_page():
             "payment_method": receipt["payment_method"],
             "client_name": client_doc["full_name"] if client_doc else "Unknown",
             "driver_name": driver_doc["full_name"] if driver_doc else "Unknown",
-            "from_address": ride["from_address"] if ride else "-",
-            "to_address": ride["to_address"] if ride else "-"
+            "from_address": ride.get("from_address", "-"),
+            "to_address": ride.get("to_address", "-")
         })
 
     return render_template("public/receipts.html", receipts=receipts_list)
 
 
 @app.route("/admin")
-@require_role("admin", "operator")
+@require_role("admin", "operator", "authorized")
 def admin_base():
     return render_template("admin/admin_base.html")
 
@@ -128,7 +147,7 @@ def admin_base():
 def admin_users():
     users = list(db.keys.find())
     for u in users:
-        u["_id"] = str(u["_id"])  # важливо для посилання на видалення
+        u["_id"] = str(u["_id"])
     return render_template("admin/admin_users.html", users=users)
 
 
@@ -145,7 +164,7 @@ def add_user():
             "password": generate_password_hash(password_input),
             "access_right": access_right
         })
-        message = "Користувача додано"
+        flash("Користувача додано", "success")
     return render_template("admin/add_user.html", message=message)
 
 
@@ -162,19 +181,19 @@ def delete_users_page():
 @require_role("admin")
 def delete_user(user_id):
     db.keys.delete_one({"_id": ObjectId(user_id)})
-    flash("Користувача видалено")
-    return redirect(url_for("admin/admin_users"))
+    flash("Користувача видалено", "success")
+    return redirect(url_for("admin_users"))
 
 
 @app.route("/admin/tables")
-@require_role("admin", "operator")
+@require_role("admin", "operator", "authorized")
 def admin_tables():
     collections = db.list_collection_names()
     return render_template("admin/admin_tables.html", collections=collections)
 
 
 @app.route("/admin/table/<name>", methods=["GET"])
-@require_role("admin", "operator")
+@require_role("admin", "operator", "authorized")
 def admin_table_view(name):
     collection = db[name]
 
@@ -187,14 +206,11 @@ def admin_table_view(name):
         for row in collection.find():
             for key, value in row.items():
 
-                # skip id
                 if key == "_id":
                     continue
 
-                # Перевести значення в строку без помилок
                 value_str = str(value).lower()
 
-                # Якщо знайдено — додаємо рядок
                 if q_lower in value_str:
                     row["_id"] = str(row["_id"])
                     rows.append(row)
@@ -205,6 +221,7 @@ def admin_table_view(name):
             r["_id"] = str(r["_id"])
 
     return render_template("admin/table_view.html", name=name, rows=rows, search=q)
+
 
 @app.route("/admin/table/<name>/new", methods=["GET", "POST"])
 @require_role("admin", "operator")
@@ -226,7 +243,6 @@ def admin_add_record(name):
 
     if name == "drivers":
         select_options["taxi_service_id"] = list(db.taxi_services.find({}, {"name": 1}))
-        # car_id залежить від taxi_service_id → JS підтягне
         select_options["car_id"] = []
 
     if name == "cars":
@@ -241,11 +257,9 @@ def admin_add_record(name):
         for key in fields:
             value = request.form.get(key)
 
-            # ObjectId поля
             if key.endswith("_id") and value:
                 value = ObjectId(value)
 
-            # shifts — JSON
             if key == "shifts" and value:
                 value = json.loads(value)
 
@@ -254,7 +268,6 @@ def admin_add_record(name):
                     value = datetime.strptime(value, "%Y-%m-%dT%H:%M")
                 except ValueError:
                     pass
-
 
             new_data[key] = value
 
@@ -318,7 +331,6 @@ def admin_edit_record(name, record_id):
         if isinstance(record[key], ObjectId):
             record[key] = str(record[key])
 
-    # --- Підготовка select_options ---
     select_options = {}
     if name == "rides":
         select_options["client_id"] = list(db.clients.find({}, {"full_name": 1}))
@@ -345,11 +357,9 @@ def admin_edit_record(name, record_id):
                 continue
             value = request.form.get(key)
 
-            # ObjectId поля
             if key.endswith("_id") and value:
                 value = ObjectId(value)
 
-            # datetime поля
             if "time" in key and value:
                 try:
                     value = datetime.strptime(value, "%Y-%m-%dT%H:%M")
@@ -372,54 +382,127 @@ def admin_delete_record(name, record_id):
 
 
 @app.route("/admin/queries", methods=["GET", "POST"])
-@require_role("admin", "operator")
+@require_role("admin", "operator", "authorized")
 def admin_queries():
-    result = None
     error = None
 
     if request.method == "POST":
-        pipeline_text = request.form["pipeline"]
+        action = request.form.get("action")
 
-        try:
-            pipeline = json.loads(pipeline_text)  # БЕЗПЕЧНО
-            result = list(db.rides.aggregate(pipeline))
+        if action == "run":
+            pipeline_text = request.form["pipeline"]
+            try:
+                pipeline = json.loads(pipeline_text)
+                result = list(db.rides.aggregate(pipeline))
 
-            # перетворюємо ObjectId у str
-            for r in result:
-                for k, v in r.items():
-                    if isinstance(v, ObjectId):
-                        r[k] = str(v)
+                for r in result:
+                    for k, v in r.items():
+                        if isinstance(v, ObjectId):
+                            r[k] = str(v)
 
-        except Exception as e:
-            error = str(e)
+                session["last_pipeline"] = pipeline_text
+                session["last_result"] = result
+            except Exception as e:
+                error = str(e)
 
-    return render_template("admin/admin_queries.html", result=result, error=error)
+        elif action == "save":
+            if "last_pipeline" in session and "last_result" in session:
+                db.saved_queries.insert_one({
+                    "user": session["user"]["login"],
+                    "pipeline": session["last_pipeline"],
+                    "result": session["last_result"],
+                    "timestamp": datetime.now()
+                })
+                flash("Результат збережено!", "success")
+            else:
+                flash("Немає результату для збереження!", "info")
+
+    saved = list(db.saved_queries.find().sort("timestamp", -1))
+    for item in saved:
+        item["_id"] = str(item["_id"])
+        item["timestamp"] = str(item["timestamp"])
+
+    return render_template("admin/admin_queries.html", result=session.get("last_result"), saved=saved, error=error)
 
 
-@app.route("/login", methods=["GET", "POST"])
-def login():
+@app.route("/admin/queries/delete/<query_id>", methods=["POST"])
+@require_role("admin", "operator", "authorized")
+def delete_saved_query(query_id):
+    try:
+        db.saved_queries.delete_one({"_id": ObjectId(query_id)})
+        flash("Запис успішно видалено!", "success")
+    except Exception as e:
+        flash(f"Помилка при видаленні: {e}", "error")
+
+    return redirect(url_for("admin_queries"))
+
+
+@app.route("/admin/guest_requests")
+@require_role("admin")
+def admin_guest_requests():
+    pending_users = list(keys.find({"access_right": "guest", "request_pending": True}))
+    for u in pending_users:
+        u["_id"] = str(u["_id"])
+    return render_template("admin/guest_requests.html", requests=pending_users)
+
+
+@app.route("/admin/guest_requests/approve/<user_id>", methods=["POST"])
+@require_role("admin")
+def approve_guest(user_id):
+    keys.update_one(
+        {"_id": ObjectId(user_id)},
+        {"$set": {"access_right": "authorized", "request_pending": False}}
+    )
+    flash("Користувача підвищено до Авторизованого!", "success")
+    return redirect(url_for("admin_guest_requests"))
+
+
+@app.route("/admin/guest_requests/reject/<user_id>", methods=["POST"])
+@require_role("admin")
+def reject_guest(user_id):
+    keys.delete_one({"_id": ObjectId(user_id)})
+    flash("Заявку відхилено.", "info")
+    return redirect(url_for("admin_guest_requests"))
+
+
+
+@app.route("/guest_request", methods=["GET", "POST"])
+def guest_request():
+    login_input = request.args.get("login_input", "")
+
     if request.method == "POST":
         login_input = request.form["login"]
-        password_input = request.form["password"]
-        user = keys.find_one({"login": login_input})
-        if user and check_password_hash(user["password"], password_input):
-            # Зберігаємо словник user у сесії
-            session["user"] = {
-                "login": user["login"],
-                "role": user["access_right"]
-            }
-            flash(f"Вітаємо, {user['login']}!")
-            return redirect(url_for("index"))
-        else:
-            flash("Невірний логін або пароль")
-            return redirect(url_for("login"))
-    return render_template("auth/login.html")
+        password_input = request.form.get("password", "").strip()
+
+        if not login_input:
+            flash("Логін обов'язковий для створення заявки.", "error")
+            return redirect(url_for("guest_request", login_input=login_input))
+
+        if not password_input:
+            flash("Пароль обов'язковий для створення заявки.", "error")
+            return redirect(url_for("guest_request", login_input=login_input))
+
+        if keys.find_one({"login": login_input}):
+            flash("Такий користувач уже існує, виконайте вхід.", "info")
+            return redirect(url_for("auth_bp.login"))
+
+        keys.insert_one({
+            "login": login_input,
+            "password": generate_password_hash(password_input),
+            "access_right": "guest",
+            "request_pending": True
+        })
+
+        flash("Заявку відправлено! Зачекайте підтвердження адміністратора.", "success")
+        return redirect(url_for("auth_bp.login"))
+
+    return render_template("auth/guest_request.html", login_input=login_input)
 
 
 @app.route("/logout")
 def logout():
     session.clear()
-    flash("Ви вийшли з системи")
+    flash("Ви вийшли з системи", "success")
     return redirect(url_for("index"))
 
 

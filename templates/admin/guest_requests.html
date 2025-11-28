@@ -1,0 +1,34 @@
+{% extends "admin/admin_base.html" %}
+{% block content %}
+
+<h2>Заявки на авторизацію від гостей</h2>
+
+{% if requests %}
+<table border="1" cellpadding="8">
+    <tr>
+        <th>Логін</th>
+        <th>Коментар</th>
+        <th>Дія</th>
+    </tr>
+
+    {% for r in requests %}
+    <tr>
+        <td>{{ r.login }}</td>
+        <td>{{ r.comment }}</td>
+        <td>
+            <form method="POST" action="{{ url_for('approve_guest', user_id=r._id) }}" style="display:inline">
+                <button type="submit">Підтвердити</button>
+            </form>
+            <form method="POST" action="{{ url_for('reject_guest', user_id=r._id) }}" style="display:inline">
+                <button type="submit">Відхилити</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% else %}
+<p>Заявок немає 👌</p>
+{% endif %}
+
+{% endblock %}

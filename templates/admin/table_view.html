@@ -10,7 +10,7 @@
 
 <a href="{{ url_for('admin_add_record', name=name) }}" class="btn btn-success">➕ Додати запис</a>
 
-<table border="1" cellpadding="5">
+<table class="admin-table-view">
     <thead>
     <tr>
         {% if rows %}
@@ -27,11 +27,13 @@
         {% for value in row.values() %}
             <td>{{ value }}</td>
         {% endfor %}
-        <td>
-            <a href="{{ url_for('admin_edit_record', name=name, record_id=row._id) }}">✏ Редагувати</a>
+        <td class="actions">
+            <div class="btn-group">
+                <a href="{{ url_for('admin_edit_record', name=name, record_id=row._id) }}">✏ Редагувати</a>
             <form action="{{ url_for('admin_delete_record', name=name, record_id=row._id) }}" method="POST" style="display:inline">
                 <button type="submit">🗑 Видалити</button>
             </form>
+            </div>
         </td>
     </tr>
     {% endfor %}
